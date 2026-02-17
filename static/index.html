@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Recommendation API</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-briefcase-fill"></i>
+                Job Recommendation API
+            </a>
+            <div class="ms-auto">
+                <span class="badge-custom">
+                    <i class="bi bi-cloud-check"></i> API v0.1.0
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="tab-container">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="vacancies-tab" data-bs-toggle="tab" data-bs-target="#vacancies" type="button" role="tab">
+                        <i class="bi bi-list-ul"></i> Вакансии
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="recommendations-tab" data-bs-toggle="tab" data-bs-target="#recommendations" type="button" role="tab">
+                        <i class="bi bi-star"></i> Рекомендации
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="resume-tab" data-bs-toggle="tab" data-bs-target="#resume" type="button" role="tab">
+                        <i class="bi bi-file-person"></i> Резюме
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="profiles-tab" data-bs-toggle="tab" data-bs-target="#profiles" type="button" role="tab">
+                        <i class="bi bi-people"></i> Профили
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="coldstart-tab" data-bs-toggle="tab" data-bs-target="#coldstart" type="button" role="tab">
+                        <i class="bi bi-rocket"></i> Cold Start
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab">
+                        <i class="bi bi-speedometer2"></i> Дашборд
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="myTabContent">
+            <!-- Вкладка Вакансии -->
+            <div class="tab-pane fade show active" id="vacancies" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-list-ul"></i> Все вакансии
+                            </div>
+                            <div class="card-body">
+                                <button class="btn btn-primary w-100 mb-3" onclick="getAllVacancies()">
+                                    <i class="bi bi-cloud-download"></i> Загрузить вакансии
+                                </button>
+                                <div id="allVacanciesResult" class="result-area">
+                                    Нажмите кнопку для загрузки вакансий
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-search"></i> Поиск вакансии по ID
+                            </div>
+                            <div class="card-body">
+                                <div class="input-group mb-3">
+                                    <input type="number" class="form-control" id="vacancyId" placeholder="Введите ID вакансии">
+                                    <button class="btn btn-primary" onclick="getVacancyById()">
+                                        <i class="bi bi-search"></i> Найти
+                                    </button>
+                                </div>
+                                <div class="small text-muted mb-2">
+                                    <i class="bi bi-info-circle"></i> Нажмите на любую вакансию слева для автозаполнения
+                                </div>
+                                <div id="vacancyByIdResult" class="result-area">
+                                    Введите ID вакансии для поиска или нажмите на вакансию слева
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Рекомендации -->
+            <div class="tab-pane fade" id="recommendations" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-star"></i> Рекомендации по user_id
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">User ID:</label>
+                                    <input type="number" class="form-control" id="recommendedUserId" value="1">
+                                </div>
+                                <button class="btn btn-primary w-100" onclick="getRecommended()">
+                                    <i class="bi bi-magic"></i> Получить рекомендации
+                                </button>
+                                <div id="recommendedResult" class="result-area mt-3">
+                                    Введите user_id для получения рекомендаций
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-file-binary"></i> Pickle рекомендации
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Top N:</label>
+                                    <input type="number" class="form-control" id="topN" value="10">
+                                </div>
+                                <div class="file-upload mb-3" onclick="document.getElementById('pickleFile').click()">
+                                    <i class="bi bi-cloud-upload"></i>
+                                    <p>Нажмите для загрузки pickle файла</p>
+                                    <input type="file" id="pickleFile" class="d-none" accept=".pkl,.pickle">
+                                </div>
+                                <button class="btn btn-primary w-100" onclick="getPickleRecommendations()">
+                                    <i class="bi bi-cpu"></i> Получить рекомендации
+                                </button>
+                                <div id="pickleResult" class="result-area mt-3">
+                                    Загрузите pickle файл для получения рекомендаций
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Резюме -->
+            <div class="tab-pane fade" id="resume" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-cloud-upload"></i> Загрузить резюме
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">User ID:</label>
+                                    <input type="number" class="form-control" id="uploadUserId" value="1">
+                                </div>
+                                <div class="file-upload mb-3" onclick="document.getElementById('resumeFile').click()">
+                                    <i class="bi bi-file-text"></i>
+                                    <p>Нажмите для загрузки файла резюме</p>
+                                    <input type="file" id="resumeFile" class="d-none" accept=".txt,.pdf,.doc,.docx">
+                                </div>
+                                <button class="btn btn-primary w-100" onclick="uploadResume()">
+                                    <i class="bi bi-send"></i> Загрузить и обработать
+                                </button>
+                                <div id="uploadResumeResult" class="result-area mt-3">
+                                    <div class="text-center text-muted py-4">
+                                        <i class="bi bi-cloud-upload" style="font-size: 2rem;"></i>
+                                        <p class="mt-2">Загрузите файл резюме для обработки</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-file-text"></i> Парсинг PDF резюме
+                            </div>
+                            <div class="card-body">
+                                <div class="file-upload mb-3" onclick="document.getElementById('parseFile').click()">
+                                    <i class="bi bi-file-pdf"></i>
+                                    <p>Нажмите для загрузки PDF резюме</p>
+                                    <input type="file" id="parseFile" class="d-none" accept=".pdf">
+                                </div>
+                                <button class="btn btn-success w-100" onclick="parseResume()">
+                                    <i class="bi bi-gear"></i> Распарсить резюме
+                                </button>
+                                <div class="mt-3 small text-muted">
+                                    <i class="bi bi-info-circle"></i> Поддерживается извлечение: ФИО, контакты, навыки, желаемая зарплата
+                                </div>
+                                <div id="parseResumeResult" class="result-area mt-3">
+                                    <div class="text-center text-muted py-4">
+                                        <i class="bi bi-file-pdf" style="font-size: 2rem;"></i>
+                                        <p class="mt-2">Загрузите PDF для парсинга</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Профили -->
+            <div class="tab-pane fade" id="profiles" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-people"></i> Все профили пользователей
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-3" onclick="getProfiles()">
+                            <i class="bi bi-cloud-download"></i> Загрузить профили
+                        </button>
+                        <div id="profilesResult" class="result-area">
+                            Нажмите кнопку для загрузки профилей
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Cold Start -->
+            <div class="tab-pane fade" id="coldstart" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-rocket"></i> Cold Start
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Навыки (через запятую):</label>
+                                    <input type="text" class="form-control" id="coldstartSkills" value="python, sql">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">О себе:</label>
+                                    <textarea class="form-control" id="coldstartAbout" rows="3">Data analyst with Python skills</textarea>
+                                </div>
+                                <button class="btn btn-warning w-100" onclick="coldstart()">
+                                    <i class="bi bi-lightning"></i> Запустить Cold Start
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="coldstartResult" class="result-area" style="height: 300px;">
+                                    Заполните данные и нажмите для запуска
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Дашборд -->
+            <div class="tab-pane fade" id="dashboard" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <i class="bi bi-briefcase" style="font-size: 2rem;"></i>
+                            <h3 id="totalVacancies">-</h3>
+                            <p>Всего вакансий</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                            <h3 id="activeVacancies">-</h3>
+                            <p>Активных вакансий</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="bi bi-x-circle" style="font-size: 2rem;"></i>
+                            <h3 id="filledVacancies">-</h3>
+                            <p>Закрытых вакансий</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-pie-chart"></i> Статистика API
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary w-100 mb-3" onclick="getDashboard()">
+                            <i class="bi bi-arrow-repeat"></i> Обновить дашборд
+                        </button>
+                        <div id="dashboardResult" class="result-area">
+                            Нажмите для загрузки статистики
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Загрузка...</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="./js/app.js"></script>
+</body>
+</html>
